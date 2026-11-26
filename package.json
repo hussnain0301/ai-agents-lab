@@ -1,0 +1,12 @@
+{
+  "name": "ai-agents-lab",
+  "version": "0.1.0",
+  "description": "Daily AI engineering lab: local open-source models, harness engineering, A2A and MCP experiments.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "triage": "node src/cli.js",
+    "eval": "node eval/run-eval.js"
+  }
+}

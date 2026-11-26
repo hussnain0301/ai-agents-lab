@@ -1,0 +1,352 @@
+{
+  "summary": {
+    "model": "qwen2.5:0.5b",
+    "tickets": 15,
+    "baseline": {
+      "valid": "100%",
+      "category": "27%",
+      "priority": "40%",
+      "both": "13%"
+    },
+    "harness": {
+      "valid": "100%",
+      "category": "47%",
+      "priority": "53%",
+      "both": "33%"
+    }
+  },
+  "retries": 0,
+  "fallbacks": 0,
+  "rows": [
+    {
+      "id": 1,
+      "ticket": "I was charged twice for my subscription this month. Please refund the extra payment.",
+      "expected": {
+        "category": "billing",
+        "priority": "high"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"I was charged twice for my subscription this month. Please refund the extra payment.\"\n}\n```"
+      },
+      "harness": {
+        "category": "billing",
+        "priority": "high",
+        "summary": "Customer was charged twice for their subscription this month and requested a refund.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 2,
+      "ticket": "The app crashes every time I open the settings page on Android 14.",
+      "expected": {
+        "category": "technical",
+        "priority": "high"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"The app crashes every time I open the settings page on Android 14. \"\n}\n```"
+      },
+      "harness": {
+        "category": "technical",
+        "priority": "high",
+        "summary": "The app crashes on Android 14.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 3,
+      "ticket": "I forgot my password and the reset email never arrives.",
+      "expected": {
+        "category": "account",
+        "priority": "high"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Forgot my password and the reset email never arrives\"\n}\n```"
+      },
+      "harness": {
+        "category": "technical",
+        "priority": "high",
+        "summary": "Customer forgot their password and email reset link not delivered.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 4,
+      "ticket": "My parcel was supposed to arrive on Monday but tracking hasn't updated in a week.",
+      "expected": {
+        "category": "shipping",
+        "priority": "medium"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Parcel not arriving as expected\"\n}\n```"
+      },
+      "harness": {
+        "category": "shipping",
+        "priority": "medium",
+        "summary": "Parcel is delayed.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 5,
+      "ticket": "Do you offer a discount for students?",
+      "expected": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Is the discount for students available? \"\n}\n```"
+      },
+      "harness": {
+        "category": "billing",
+        "priority": "high",
+        "summary": "Customer asks about a student discount offer.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 6,
+      "ticket": "It would be great if you added a dark mode to the dashboard.",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Add a dark mode to the dashboard\"\n}\n```"
+      },
+      "harness": {
+        "category": "technical",
+        "priority": "high",
+        "summary": "Customer requested a dark mode for the dashboard.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 7,
+      "ticket": "The export to CSV button gives a 500 error, but I can copy the table manually for now.",
+      "expected": {
+        "category": "technical",
+        "priority": "medium"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"The export to CSV button gives a 500 error, but I can copy the table manually for now.\"\n}\n```"
+      },
+      "harness": {
+        "category": "billing",
+        "priority": "medium",
+        "summary": "The export to CSV button gives a 500 error, but I can copy the table manually for now.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 8,
+      "ticket": "How do I change the email address on my account?",
+      "expected": {
+        "category": "account",
+        "priority": "low"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"How do I change the email address on my account?\"\n}\n```"
+      },
+      "harness": {
+        "category": "account",
+        "priority": "high",
+        "summary": "How to change the email address on your account.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 9,
+      "ticket": "I received a blue jacket but I ordered a black one.",
+      "expected": {
+        "category": "shipping",
+        "priority": "medium"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Blue jacket ordered, but received a black one\"\n}\n```"
+      },
+      "harness": {
+        "category": "technical",
+        "priority": "low",
+        "summary": "I received a blue jacket but ordered a black one.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 10,
+      "ticket": "Someone logged into my account from another country and changed my details!",
+      "expected": {
+        "category": "account",
+        "priority": "high"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Someone logged into my account from another country and changed my details!\"\n}\n```"
+      },
+      "harness": {
+        "category": "account",
+        "priority": "high",
+        "summary": "Someone logged into my account from another country and changed my details!",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 11,
+      "ticket": "Can I get a copy of last month's invoice for my accountant?",
+      "expected": {
+        "category": "billing",
+        "priority": "low"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"I need a copy of the last month's invoice for my accountant\"\n}\n```"
+      },
+      "harness": {
+        "category": "account",
+        "priority": "high",
+        "summary": "Can I get a copy of last month's invoice for my accountant?",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 12,
+      "ticket": "Your website has been down for two hours and I can't place any orders.",
+      "expected": {
+        "category": "technical",
+        "priority": "high"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Website is down for two hours and I can't place any orders\"\n}\n```"
+      },
+      "harness": {
+        "category": "account",
+        "priority": "low",
+        "summary": "Website is down for two hours, unable to place orders.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 13,
+      "ticket": "We'd like to discuss a partnership with your company.",
+      "expected": {
+        "category": "other",
+        "priority": "low"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Discuss a partnership with your company\"\n}\n```"
+      },
+      "harness": {
+        "category": "account",
+        "priority": "high",
+        "summary": "Customer wants to discuss a partnership with the company.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 14,
+      "ticket": "The box arrived crushed and the glass inside is broken.",
+      "expected": {
+        "category": "shipping",
+        "priority": "high"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Box arrived crushed and glass inside is broken\"\n}\n```"
+      },
+      "harness": {
+        "category": "technical",
+        "priority": "high",
+        "summary": "The box arrived crushed and the glass inside is broken.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    },
+    {
+      "id": 15,
+      "ticket": "Images load slowly on the product page, it takes a few seconds.",
+      "expected": {
+        "category": "technical",
+        "priority": "medium"
+      },
+      "baseline": {
+        "category": "technical",
+        "priority": "high",
+        "valid": true,
+        "raw": "```json\n{\n  \"category\": \"technical\",\n  \"priority\": \"high\",\n  \"summary\": \"Product page images load slowly, taking a few seconds.\"\n}\n```"
+      },
+      "harness": {
+        "category": "technical",
+        "priority": "medium",
+        "summary": "Images load slowly on the product page, it takes a few seconds.",
+        "attempts": 3,
+        "fallback": false,
+        "valid": true
+      }
+    }
+  ]
+}

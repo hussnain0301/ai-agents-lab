@@ -1,0 +1,17 @@
+[
+  { "id": 1,  "ticket": "I was charged twice for my subscription this month. Please refund the extra payment.", "category": "billing", "priority": "high" },
+  { "id": 2,  "ticket": "The app crashes every time I open the settings page on Android 14.", "category": "technical", "priority": "high" },
+  { "id": 3,  "ticket": "I forgot my password and the reset email never arrives.", "category": "account", "priority": "high" },
+  { "id": 4,  "ticket": "My parcel was supposed to arrive on Monday but tracking hasn't updated in a week.", "category": "shipping", "priority": "medium" },
+  { "id": 5,  "ticket": "Do you offer a discount for students?", "category": "billing", "priority": "low" },
+  { "id": 6,  "ticket": "It would be great if you added a dark mode to the dashboard.", "category": "other", "priority": "low" },
+  { "id": 7,  "ticket": "The export to CSV button gives a 500 error, but I can copy the table manually for now.", "category": "technical", "priority": "medium" },
+  { "id": 8,  "ticket": "How do I change the email address on my account?", "category": "account", "priority": "low" },
+  { "id": 9,  "ticket": "I received a blue jacket but I ordered a black one.", "category": "shipping", "priority": "medium" },
+  { "id": 10, "ticket": "Someone logged into my account from another country and changed my details!", "category": "account", "priority": "high" },
+  { "id": 11, "ticket": "Can I get a copy of last month's invoice for my accountant?", "category": "billing", "priority": "low" },
+  { "id": 12, "ticket": "Your website has been down for two hours and I can't place any orders.", "category": "technical", "priority": "high" },
+  { "id": 13, "ticket": "We'd like to discuss a partnership with your company.", "category": "other", "priority": "low" },
+  { "id": 14, "ticket": "The box arrived crushed and the glass inside is broken.", "category": "shipping", "priority": "high" },
+  { "id": 15, "ticket": "Images load slowly on the product page, it takes a few seconds.", "category": "technical", "priority": "medium" }
+]
