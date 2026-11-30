@@ -7,6 +7,9 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "triage": "node src/cli.js",
-    "eval": "node eval/run-eval.js"
+    "eval": "node eval/run-eval.js",
+    "a2a:triage": "node src/a2a/triage-agent.js",
+    "a2a:frontdesk": "node src/a2a/front-desk-agent.js",
+    "test": "node --test --test-concurrency=1"
   }
 }
