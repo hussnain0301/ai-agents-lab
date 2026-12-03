@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ticket-triage": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["src/mcp/server.js"]
+    }
+  }
+}

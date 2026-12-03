@@ -10,6 +10,7 @@
     "eval": "node eval/run-eval.js",
     "a2a:triage": "node src/a2a/triage-agent.js",
     "a2a:frontdesk": "node src/a2a/front-desk-agent.js",
+    "mcp": "node src/mcp/server.js",
     "test": "node --test --test-concurrency=1"
   }
 }

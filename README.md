@@ -90,6 +90,40 @@ The handoff works. The priority is still wrong here (paying without getting the 
 which is the Day 1 model's weakness, not the protocol's. Because the agents only share the A2A contract,
 a better Triage Agent can be swapped in without changing the Front Desk Agent at all.
 
+## Day 3 — MCP server: the triage tool inside any AI app
+
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io) is the standard way to give AI apps
+(Claude Code, Claude Desktop, Cursor and others) new tools. A2A is agent ↔ agent; MCP is AI app ↔ tool.
+
+The app starts [src/mcp/server.js](src/mcp/server.js) as a child process and they exchange JSON-RPC 2.0,
+one message per line, over stdin/stdout:
+
+```
+ AI app (MCP client)                         ticket-triage (MCP server)
+   | -- initialize ---------------------------> |  agree protocol version, list capabilities
+   | -- tools/list ---------------------------> |  triage_ticket, route_ticket (+ JSON Schemas)
+   | -- tools/call triage_ticket {ticket} ----> |  Day 1 harness + qwen2.5:0.5b
+   | <------------- {category, priority, summary}
+   | -- tools/call route_ticket {...} --------> |  Day 2 routing rules
+   | <------------- {team, customerReply, internalNote}
+```
+
+| Tool | Input | Output |
+|---|---|---|
+| `triage_ticket` | `ticket` | `category`, `priority`, `summary` |
+| `route_ticket` | `category`, `priority`, `summary` | `team`, `customerReply`, `internalNote` |
+
+It is written without the MCP SDK, so the whole protocol fits in one readable file. Tool failures
+(for example Ollama not running) come back as `isError: true` results the AI can read, not crashes.
+
+**Use it in Claude Code:** [.mcp.json](.mcp.json) registers the server for this project. Open Claude Code in
+this folder, approve `ticket-triage` when asked, then ask something like
+*"triage this ticket: my parcel arrived broken"*.
+Elsewhere: `claude mcp add ticket-triage -- node /path/to/ai-agents-lab/src/mcp/server.js`.
+
+[test/mcp.test.js](test/mcp.test.js) starts the server as a real child process, the same way an MCP
+client does, and checks the handshake, tool listing, both tools and the error codes.
+
 ## Run it
 
 ```bash
@@ -118,5 +152,7 @@ src/cli.js         Triage one ticket from the command line
 data/tickets.json  Labelled eval set
 eval/run-eval.js   Scores baseline vs harness, writes results/
 src/a2a/           Day 2: Triage Agent (A2A server) + Front Desk Agent (A2A client)
-test/              A2A end-to-end tests (node:test)
+src/mcp/server.js  Day 3: MCP server exposing triage_ticket and route_ticket
+.mcp.json          Registers the MCP server with Claude Code for this project
+test/              A2A + MCP end-to-end tests (node:test, 12 tests)
 ```
