@@ -1,11 +1,9 @@
-// Backend API. Plain Node, no dependencies.
-//   GET  /health       -> { status: "ok" }          (Render uses this to check the service is up)
+// Local development server. Plain Node, no dependencies. (On Vercel, ../api/triage.js serves the API instead.)
+//   GET  /health       -> { status: "ok" }
 //   POST /api/triage   -> { category, priority, summary, matched }
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
-import { triage } from "./triage.js";
-
-const MAX_LENGTH = 2000;
+import { triage, readTicket } from "./triage.js";
 
 // Which websites may call this API from the browser. "*" is fine for a public demo;
 // set ALLOWED_ORIGIN to your Vercel URL to lock it down.
@@ -45,10 +43,9 @@ export function createApp() {
       } catch {
         return send(res, 400, { error: "Send JSON like {\"ticket\": \"...\"}" });
       }
-      const ticket = typeof body?.ticket === "string" ? body.ticket.trim() : "";
-      if (!ticket) return send(res, 400, { error: "\"ticket\" must be a non-empty string" });
-      if (ticket.length > MAX_LENGTH) return send(res, 400, { error: `"ticket" must be at most ${MAX_LENGTH} characters` });
-      return send(res, 200, triage(ticket));
+      const input = readTicket(body);
+      if (input.error) return send(res, 400, { error: input.error });
+      return send(res, 200, triage(input.ticket));
     }
 
     send(res, 404, { error: "Not found" });
@@ -56,6 +53,6 @@ export function createApp() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT ?? 3000); // Render sets PORT for us
+  const port = Number(process.env.PORT ?? 3000);
   createApp().listen(port, () => console.log(`triage-api listening on http://localhost:${port}`));
 }

@@ -1,0 +1,6 @@
+{
+  "name": "triage-demo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}

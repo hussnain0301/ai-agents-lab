@@ -87,7 +87,7 @@
     if (!ticket) { resultEl.append(el("p", "error", "Type a message first.")); return; }
 
     goEl.disabled = true;
-    goEl.textContent = "Working… (first call can take ~30s while the free server wakes up)";
+    goEl.textContent = "Working…";
     try {
       const res = await fetch(`${window.API_URL}/api/triage`, {
         method: "POST",

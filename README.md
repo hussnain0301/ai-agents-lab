@@ -126,10 +126,9 @@ client does, and checks the handshake, tool listing, both tools and the error co
 
 ## Day 4 — Deployable full-stack demo
 
-[triage-demo/](triage-demo) is a small web app version for free hosting: a static page on **Vercel**
-calls a dependency-free Node API on **Render** (keyword rules instead of the model, which is too big for
-free hosting). Deploy steps are in [triage-demo/README.md](triage-demo/README.md); [render.yaml](render.yaml)
-sets up the backend in one click.
+[triage-demo/](triage-demo) is a small web app version for free hosting: a static page and a serverless
+API function, both on **Vercel** (keyword rules instead of the model, which is too big for free hosting).
+Deploy steps are in [triage-demo/README.md](triage-demo/README.md).
 
 ## Run it
 

@@ -1,5 +1,5 @@
-// Rule-based ticket triage. No AI model here: free hosting (Render free tier) has too little
-// memory to run one, so the demo uses keyword rules that behave the same way from the outside.
+// Rule-based ticket triage. No AI model here: free hosting has too little memory to run one,
+// so the demo uses keyword rules that behave the same way from the outside.
 
 export const CATEGORIES = ["billing", "technical", "account", "shipping", "other"];
 export const PRIORITIES = ["low", "medium", "high"];
@@ -15,6 +15,19 @@ const HIGH_WORDS = ["charged twice", "hacked", "someone logged", "can't", "canno
 const LOW_WORDS = ["how do i", "how can i", "do you", "can i get", "would be great", "would be nice", "suggestion", "feature", "question", "?"];
 
 const countMatches = (text, words) => words.filter((w) => text.includes(w)).length;
+
+export const MAX_LENGTH = 2000;
+
+/**
+ * Check a request body and pull out the ticket. Shared by the local server and the Vercel function.
+ * @returns {{ticket: string} | {error: string}}
+ */
+export function readTicket(body) {
+  const ticket = typeof body?.ticket === "string" ? body.ticket.trim() : "";
+  if (!ticket) return { error: "\"ticket\" must be a non-empty string" };
+  if (ticket.length > MAX_LENGTH) return { error: `"ticket" must be at most ${MAX_LENGTH} characters` };
+  return { ticket };
+}
 
 /**
  * Label a support ticket.
