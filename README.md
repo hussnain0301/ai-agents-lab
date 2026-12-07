@@ -124,6 +124,13 @@ Elsewhere: `claude mcp add ticket-triage -- node /path/to/ai-agents-lab/src/mcp/
 [test/mcp.test.js](test/mcp.test.js) starts the server as a real child process, the same way an MCP
 client does, and checks the handshake, tool listing, both tools and the error codes.
 
+## Day 4 — Deployable full-stack demo
+
+[triage-demo/](triage-demo) is a small web app version for free hosting: a static page on **Vercel**
+calls a dependency-free Node API on **Render** (keyword rules instead of the model, which is too big for
+free hosting). Deploy steps are in [triage-demo/README.md](triage-demo/README.md); [render.yaml](render.yaml)
+sets up the backend in one click.
+
 ## Run it
 
 ```bash

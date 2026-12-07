@@ -1,0 +1,10 @@
+# Render "Blueprint": lets Render create the backend service from this file in one click.
+services:
+  - type: web
+    name: triage-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: "echo no dependencies to install"
+    startCommand: npm start
+    healthCheckPath: /health

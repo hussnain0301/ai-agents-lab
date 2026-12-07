@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ticket Triage</title>
+  <style>
+    :root {
+      --bg: #f5f6f8; --card: #ffffff; --text: #1c2230; --muted: #5d6677; --border: #dfe3ea;
+      --accent: #2f6fed; --accent-text: #ffffff;
+      --high: #c62828; --medium: #b26a00; --low: #2e7d32;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12151b; --card: #1b2029; --text: #e7eaf0; --muted: #9aa3b2; --border: #2c333f;
+        --accent: #5b8dff; --accent-text: #0b1020;
+        --high: #ff6b6b; --medium: #f0a830; --low: #5ccf6b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    p.lead { margin: 0 0 24px; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; }
+    textarea { width: 100%; min-height: 110px; padding: 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg); color: var(--text); font: inherit; resize: vertical; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .examples button { border: 1px solid var(--border); background: transparent; color: var(--muted);
+      border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .85rem; cursor: pointer; }
+    .examples button:hover { color: var(--text); border-color: var(--muted); }
+    #go { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text);
+      font: inherit; font-weight: 600; cursor: pointer; }
+    #go:disabled { opacity: .6; cursor: wait; }
+    #result { margin-top: 16px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill { padding: 4px 12px; border-radius: 999px; font-weight: 600; border: 1px solid currentColor; }
+    .pill.high { color: var(--high); } .pill.medium { color: var(--medium); } .pill.low { color: var(--low); }
+    .pill.cat { color: var(--accent); }
+    .muted { color: var(--muted); font-size: .9rem; }
+    .error { color: var(--high); }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+<main>
+  <h1>Ticket Triage</h1>
+  <p class="lead">Paste a customer complaint and get its topic and urgency.</p>
+
+  <div class="card">
+    <label for="ticket">Customer message</label>
+    <textarea id="ticket" placeholder="e.g. I was charged twice for my order, please refund one."></textarea>
+    <div class="examples" aria-label="Examples">
+      <button type="button">I was charged twice, please refund me.</button>
+      <button type="button">My parcel never arrived.</button>
+      <button type="button">How do I change my password?</button>
+      <button type="button">The app crashes on login.</button>
+    </div>
+    <button id="go" type="button">Triage</button>
+    <div id="result" aria-live="polite"></div>
+  </div>
+  <p class="muted" id="api"></p>
+</main>
+
+<script>
+  const ticketEl = document.getElementById("ticket");
+  const goEl = document.getElementById("go");
+  const resultEl = document.getElementById("result");
+  document.getElementById("api").textContent = `API: ${window.API_URL}`;
+
+  document.querySelectorAll(".examples button").forEach((b) =>
+    b.addEventListener("click", () => { ticketEl.value = b.textContent; ticketEl.focus(); })
+  );
+
+  // Build the result with textContent only, so nothing from the API is ever run as HTML (no XSS).
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  goEl.addEventListener("click", async () => {
+    const ticket = ticketEl.value.trim();
+    resultEl.replaceChildren();
+    if (!ticket) { resultEl.append(el("p", "error", "Type a message first.")); return; }
+
+    goEl.disabled = true;
+    goEl.textContent = "Working… (first call can take ~30s while the free server wakes up)";
+    try {
+      const res = await fetch(`${window.API_URL}/api/triage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+
+      const row = el("div", "row");
+      row.append(el("span", "pill cat", data.category), el("span", `pill ${data.priority}`, `${data.priority} priority`));
+      resultEl.append(row, el("p", "", data.summary));
+      if (data.matched.length) resultEl.append(el("p", "muted", `Matched: ${data.matched.join(", ")}`));
+    } catch (err) {
+      resultEl.append(el("p", "error", `Couldn't reach the API: ${err.message}`));
+    } finally {
+      goEl.disabled = false;
+      goEl.textContent = "Triage";
+    }
+  });
+</script>
+</body>
+</html>
