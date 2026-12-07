@@ -13,7 +13,7 @@ shipping, other) and **urgency** (low, medium, high).
 | Backend | [backend/](backend) | Render (free) | Node API, no dependencies: `GET /health`, `POST /api/triage` |
 
 The backend uses keyword rules, not an AI model: free hosting doesn't have the memory to run one.
-The AI version lives in [ai-agents-lab](https://github.com/hussnain0301/ai-agents-lab).
+The AI version is the rest of this repo (Day 1–3, in [../src](../src)).
 
 ## Run locally
 
@@ -37,8 +37,9 @@ curl -X POST http://localhost:3000/api/triage \
 
 **1. Backend → Render**
 1. Sign in at [render.com](https://render.com) with GitHub.
-2. **New → Blueprint**, pick this repo. Render reads [render.yaml](render.yaml) and creates `triage-api`.
-   (Or **New → Web Service**: root directory `backend`, start command `npm start`, plan Free.)
+2. **New → Blueprint**, pick the `ai-agents-lab` repo. Render reads [render.yaml](../render.yaml) at the repo root
+   and creates `triage-api`.
+   (Or **New → Web Service**: root directory `triage-demo/backend`, start command `npm start`, plan Free.)
 3. When it's live, copy its URL, e.g. `https://triage-api-xxxx.onrender.com`, and check `/health`.
 
 **2. Point the frontend at it**
@@ -47,7 +48,7 @@ with that URL, then commit and push.
 
 **3. Frontend → Vercel**
 1. Sign in at [vercel.com](https://vercel.com) with GitHub.
-2. **Add New → Project**, import this repo, set **Root Directory** to `frontend`, framework **Other**, deploy.
+2. **Add New → Project**, import `ai-agents-lab`, set **Root Directory** to `triage-demo/frontend`, framework **Other**, deploy.
 3. Open the Vercel URL and triage a ticket.
 
 Every push to `main` redeploys both automatically.
