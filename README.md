@@ -130,6 +130,13 @@ client does, and checks the handshake, tool listing, both tools and the error co
 API function, both on **Vercel** (keyword rules instead of the model, which is too big for free hosting).
 Deploy steps are in [triage-demo/README.md](triage-demo/README.md).
 
+## Day 5 — Story to video with open-source models
+
+[story-to-video/](story-to-video) is a website where you upload images and write a user story, and get a
+~30 s video back. Qwen2.5-1.5B writes a 6-scene storyboard (wrapped in the Day 1 harness), LTX-Video
+animates each image into a ~5 s clip, and ffmpeg joins the clips. It runs free on a Kaggle or Colab GPU;
+steps are in [story-to-video/README.md](story-to-video/README.md).
+
 ## Run it
 
 ```bash

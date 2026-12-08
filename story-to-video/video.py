@@ -1,0 +1,75 @@
+"""Images + scene prompts -> one stitched video.
+
+Each scene is a ~5 s clip from LTX-Video (open-source image-to-video, Lightricks/LTX-Video).
+6 scenes x 121 frames at 24 fps = ~30 s. ffmpeg joins the clips.
+"""
+import os
+import subprocess
+
+import torch
+from PIL import Image, ImageOps
+
+VIDEO_MODEL_ID = "Lightricks/LTX-Video"
+WIDTH, HEIGHT = 704, 480      # both must be divisible by 32
+FPS = 24
+FRAMES_PER_SCENE = 121        # must be 8k + 1; 121 / 24 fps = ~5 s
+STEPS = 30
+NEGATIVE = "worst quality, inconsistent motion, blurry, jittery, distorted, watermark, text"
+
+
+def fit_image(path):
+    """Centre-crop and resize an uploaded image to the video size."""
+    return ImageOps.fit(Image.open(path).convert("RGB"), (WIDTH, HEIGHT), Image.LANCZOS)
+
+
+def load_video_model():
+    from diffusers import LTXImageToVideoPipeline
+
+    # T4 / P100 (free Kaggle and Colab GPUs) have no fast bfloat16, so use float16 there.
+    major, _ = torch.cuda.get_device_capability()
+    dtype = torch.bfloat16 if major >= 8 else torch.float16
+    pipe = LTXImageToVideoPipeline.from_pretrained(VIDEO_MODEL_ID, torch_dtype=dtype)
+    pipe.enable_model_cpu_offload()   # keeps only the active part on the 16 GB GPU
+    pipe.vae.enable_tiling()          # decodes the video in tiles to save memory
+    return pipe
+
+
+def make_clip(pipe, image, prompt, path, seed):
+    from diffusers.utils import export_to_video
+
+    frames = pipe(
+        image=image,
+        prompt=prompt,
+        negative_prompt=NEGATIVE,
+        width=WIDTH,
+        height=HEIGHT,
+        num_frames=FRAMES_PER_SCENE,
+        num_inference_steps=STEPS,
+        generator=torch.Generator("cpu").manual_seed(seed),
+    ).frames[0]
+    export_to_video(frames, path, fps=FPS)
+    return path
+
+
+def stitch(clip_paths, out_path):
+    list_path = out_path + ".txt"
+    with open(list_path, "w") as f:
+        f.writelines(f"file '{os.path.abspath(p)}'\n" for p in clip_paths)
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list_path,
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out_path],
+        check=True,
+    )
+    return out_path
+
+
+def make_story_video(pipe, image_paths, scenes, out_dir, on_progress=lambda done, total: None):
+    """Scene i uses image i (images repeat if there are fewer images than scenes)."""
+    os.makedirs(out_dir, exist_ok=True)
+    clips = []
+    for i, prompt in enumerate(scenes):
+        on_progress(i, len(scenes))
+        image = fit_image(image_paths[i % len(image_paths)])
+        clips.append(make_clip(pipe, image, prompt, os.path.join(out_dir, f"scene_{i + 1}.mp4"), seed=42 + i))
+    on_progress(len(scenes), len(scenes))
+    return stitch(clips, os.path.join(out_dir, "story.mp4"))
