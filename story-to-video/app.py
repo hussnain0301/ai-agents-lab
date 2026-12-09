@@ -3,26 +3,38 @@
 Run on a free GPU (Kaggle / Colab):  python app.py
 Gradio prints a public https://....gradio.live link you can open from any browser.
 """
+import gc
 import json
 import os
 import time
 
 import gradio as gr
+import torch
 
 import storyboard
 import video
 
 SCENES = int(os.environ.get("SCENES", 6))   # 6 scenes x ~5 s = ~30 s
 MAX_IMAGES = 6
-_models = {}
+_video = {}
 
 
-def models():
-    """Load both models once, on the first request."""
-    if not _models:
-        _models["llm"] = storyboard.load_llm()
-        _models["video"] = video.load_video_model()
-    return _models
+def write_storyboard(story):
+    """Load the small LLM, plan the scenes, then free its GPU memory for the video model."""
+    generate = storyboard.load_llm()
+    try:
+        return storyboard.plan_scenes(story, SCENES, generate)
+    finally:
+        del generate
+        gc.collect()
+        torch.cuda.empty_cache()
+
+
+def video_model():
+    """Load the video model once, on the first request, and keep it on the GPU."""
+    if not _video:
+        _video["pipes"] = video.load_video_model()
+    return _video["pipes"]
 
 
 def run(files, story, progress=gr.Progress()):
@@ -32,15 +44,15 @@ def run(files, story, progress=gr.Progress()):
     if len(files) > MAX_IMAGES:
         raise gr.Error(f"Upload at most {MAX_IMAGES} images.")
 
-    progress(0, desc="Loading models (first run downloads them, ~10 min)")
-    m = models()
+    progress(0, desc="Writing the storyboard")
+    plan = write_storyboard(story)
 
-    progress(0.05, desc="Writing the storyboard")
-    plan = storyboard.plan_scenes(story, SCENES, m["llm"])
+    progress(0.05, desc="Loading the video model (first run downloads ~28 GB, ~10-15 min)")
+    pipes = video_model()
 
     out_dir = os.path.join("outputs", time.strftime("%Y%m%d-%H%M%S"))
     path = video.make_story_video(
-        m["video"], files, plan["scenes"], out_dir,
+        pipes, files, plan["scenes"], out_dir,
         on_progress=lambda done, total: progress(
             0.1 + 0.85 * done / total,
             desc=f"Animating scene {done + 1} of {total}" if done < total else "Joining the clips",

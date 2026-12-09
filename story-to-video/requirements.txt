@@ -2,6 +2,7 @@
 diffusers>=0.32.0
 transformers>=4.45.0
 accelerate>=1.0.0
+bitsandbytes   # 8-bit text encoder so the model fits free Colab's ~12 GB RAM
 sentencepiece
 imageio
 imageio-ffmpeg

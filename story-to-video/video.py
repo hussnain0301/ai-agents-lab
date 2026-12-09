@@ -24,23 +24,31 @@ def fit_image(path):
 
 
 def load_video_model():
-    """One LTX-Video model, two modes: image-to-video and text-to-video (same weights, loaded once)."""
+    """One LTX-Video model, two modes: image-to-video and text-to-video (same weights, loaded once).
+
+    Free Colab has ~12 GB of normal RAM but a 15 GB GPU. The T5 text encoder alone is ~10 GB in
+    float16, so keeping the model in RAM (CPU offload) crashes the machine. Instead the text encoder
+    is loaded straight onto the GPU in 8-bit (~5 GB) and everything else lives on the GPU too (~10 GB total).
+    """
     from diffusers import LTXImageToVideoPipeline, LTXPipeline
+    from transformers import BitsAndBytesConfig, T5EncoderModel
 
     # T4 / P100 (free Kaggle and Colab GPUs) have no fast bfloat16, so use float16 there.
     major, _ = torch.cuda.get_device_capability()
     dtype = torch.bfloat16 if major >= 8 else torch.float16
-    from_image = LTXImageToVideoPipeline.from_pretrained(VIDEO_MODEL_ID, torch_dtype=dtype)
-    from_text = LTXPipeline(**from_image.components)   # shares the weights, no extra memory
+    text_encoder = T5EncoderModel.from_pretrained(
+        VIDEO_MODEL_ID, subfolder="text_encoder", torch_dtype=dtype,
+        quantization_config=BitsAndBytesConfig(load_in_8bit=True), device_map={"": 0},
+    )
+    from_image = LTXImageToVideoPipeline.from_pretrained(VIDEO_MODEL_ID, text_encoder=text_encoder, torch_dtype=dtype)
+    from_image.transformer.to("cuda")
+    from_image.vae.to("cuda")
     from_image.vae.enable_tiling()                      # decodes the video in tiles to save memory
-    return {"image": from_image, "text": from_text, "active": None}
+    from_text = LTXPipeline(**from_image.components)   # shares the weights, no extra memory
+    return {"image": from_image, "text": from_text}
 
 
 def _pipe(pipes, mode):
-    """Switch CPU offload (only the active part sits on the 16 GB GPU) to the pipeline in use."""
-    if pipes["active"] != mode:
-        pipes[mode].enable_model_cpu_offload()
-        pipes["active"] = mode
     return pipes[mode]
 
 
