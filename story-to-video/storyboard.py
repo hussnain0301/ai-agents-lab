@@ -13,8 +13,9 @@ MAX_PROMPT_CHARS = 400
 
 SYSTEM = (
     "You turn a short user story into prompts for an image-to-video model. "
-    "Each prompt describes ONE 5-second shot: who is in it, the action, the camera movement and the mood, "
-    "in one or two plain sentences. Keep characters and setting consistent across scenes. "
+    "Each prompt describes ONE 5-second shot: who is in it and what they look like, where it happens, "
+    "the action, the camera movement and the mood, in one or two plain sentences. "
+    "Repeat the same character and setting details in every scene so they stay consistent. "
     'Reply with JSON only, shaped like {"scenes": ["...", "..."]}.'
 )
 

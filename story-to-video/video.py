@@ -1,6 +1,7 @@
 """Images + scene prompts -> one stitched video.
 
-Each scene is a ~5 s clip from LTX-Video (open-source image-to-video, Lightricks/LTX-Video).
+Each scene is a ~5 s clip from LTX-Video (open-source, Lightricks/LTX-Video): animated from the
+scene's image if one was uploaded, otherwise generated from the scene's text alone.
 6 scenes x 121 frames at 24 fps = ~30 s. ffmpeg joins the clips.
 """
 import os
@@ -23,22 +24,33 @@ def fit_image(path):
 
 
 def load_video_model():
-    from diffusers import LTXImageToVideoPipeline
+    """One LTX-Video model, two modes: image-to-video and text-to-video (same weights, loaded once)."""
+    from diffusers import LTXImageToVideoPipeline, LTXPipeline
 
     # T4 / P100 (free Kaggle and Colab GPUs) have no fast bfloat16, so use float16 there.
     major, _ = torch.cuda.get_device_capability()
     dtype = torch.bfloat16 if major >= 8 else torch.float16
-    pipe = LTXImageToVideoPipeline.from_pretrained(VIDEO_MODEL_ID, torch_dtype=dtype)
-    pipe.enable_model_cpu_offload()   # keeps only the active part on the 16 GB GPU
-    pipe.vae.enable_tiling()          # decodes the video in tiles to save memory
-    return pipe
+    from_image = LTXImageToVideoPipeline.from_pretrained(VIDEO_MODEL_ID, torch_dtype=dtype)
+    from_text = LTXPipeline(**from_image.components)   # shares the weights, no extra memory
+    from_image.vae.enable_tiling()                      # decodes the video in tiles to save memory
+    return {"image": from_image, "text": from_text, "active": None}
 
 
-def make_clip(pipe, image, prompt, path, seed):
+def _pipe(pipes, mode):
+    """Switch CPU offload (only the active part sits on the 16 GB GPU) to the pipeline in use."""
+    if pipes["active"] != mode:
+        pipes[mode].enable_model_cpu_offload()
+        pipes["active"] = mode
+    return pipes[mode]
+
+
+def make_clip(pipes, image, prompt, path, seed):
+    """image=None -> the clip is made from the prompt alone."""
     from diffusers.utils import export_to_video
 
-    frames = pipe(
-        image=image,
+    extra = {"image": image} if image is not None else {}
+    frames = _pipe(pipes, "image" if image is not None else "text")(
+        **extra,
         prompt=prompt,
         negative_prompt=NEGATIVE,
         width=WIDTH,
@@ -63,13 +75,14 @@ def stitch(clip_paths, out_path):
     return out_path
 
 
-def make_story_video(pipe, image_paths, scenes, out_dir, on_progress=lambda done, total: None):
-    """Scene i uses image i (images repeat if there are fewer images than scenes)."""
+def make_story_video(pipes, image_paths, scenes, out_dir, on_progress=lambda done, total: None):
+    """Scene i uses image i (images repeat if there are fewer images than scenes).
+    With no images, every scene is made from its text prompt alone."""
     os.makedirs(out_dir, exist_ok=True)
     clips = []
     for i, prompt in enumerate(scenes):
         on_progress(i, len(scenes))
-        image = fit_image(image_paths[i % len(image_paths)])
-        clips.append(make_clip(pipe, image, prompt, os.path.join(out_dir, f"scene_{i + 1}.mp4"), seed=42 + i))
+        image = fit_image(image_paths[i % len(image_paths)]) if image_paths else None
+        clips.append(make_clip(pipes, image, prompt, os.path.join(out_dir, f"scene_{i + 1}.mp4"), seed=42 + i))
     on_progress(len(scenes), len(scenes))
     return stitch(clips, os.path.join(out_dir, "story.mp4"))

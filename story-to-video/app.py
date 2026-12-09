@@ -28,8 +28,7 @@ def models():
 def run(files, story, progress=gr.Progress()):
     if not story or not story.strip():
         raise gr.Error("Write a user story first.")
-    if not files:
-        raise gr.Error("Upload at least one image.")
+    files = files or []   # images are optional: no images -> video from the story text alone
     if len(files) > MAX_IMAGES:
         raise gr.Error(f"Upload at most {MAX_IMAGES} images.")
 
@@ -54,13 +53,14 @@ def run(files, story, progress=gr.Progress()):
 
 with gr.Blocks(title="Story to Video") as demo:
     gr.Markdown(
-        "# Story to Video\nUpload 1-6 images and write a short user story. "
-        f"An open-source LLM splits it into {SCENES} scenes and LTX-Video animates each image "
-        "into a ~5 s clip, joined into one ~30 s video. Takes roughly 20-40 minutes on a free GPU."
+        "# Story to Video\nWrite a short user story and, optionally, upload 1-6 images. "
+        f"An open-source LLM splits the story into {SCENES} scenes and LTX-Video makes a ~5 s clip per scene "
+        "(animating your image, or from the text alone if there are no images), joined into one ~30 s video. "
+        "Takes roughly 20-40 minutes on a free GPU."
     )
     with gr.Row():
         with gr.Column():
-            files = gr.File(label="Images (scene order)", file_count="multiple", file_types=["image"], type="filepath")
+            files = gr.File(label="Images (optional, scene order)", file_count="multiple", file_types=["image"], type="filepath")
             story = gr.Textbox(
                 label="User story", lines=6,
                 placeholder="As a busy mum, I book a haircut on my phone in 30 seconds, "
