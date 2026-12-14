@@ -137,6 +137,14 @@ Deploy steps are in [triage-demo/README.md](triage-demo/README.md).
 animates each image into a ~5 s clip, and ffmpeg joins the clips. It runs free on a Kaggle or Colab GPU;
 steps are in [story-to-video/README.md](story-to-video/README.md).
 
+## Day 6 — Chat with your PDF (RAG)
+
+[pdf-chat/](pdf-chat) answers questions about a PDF using only that document, with page numbers, all on the
+local PC. It splits the PDF into chunks, turns them into vectors with `nomic-embed-text`, finds the 4 chunks
+closest to the question, and has `qwen2.5:1.5b` answer from just those (or say "not found"). Tested on the
+Session-1 LLM guide: search found the right page every time, and the 1.5B model answered 3 of 4 questions
+correctly where 0.5B made things up. Details in [pdf-chat/README.md](pdf-chat/README.md).
+
 ## Run it
 
 ```bash

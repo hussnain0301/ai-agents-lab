@@ -1,0 +1,17 @@
+{
+  "name": "pdf-chat",
+  "private": true,
+  "type": "module",
+  "description": "Chat with a PDF using RAG and local Ollama models",
+  "scripts": {
+    "start": "node server.js",
+    "ask": "node cli.js",
+    "test": "node --test --test-concurrency=1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  }
+}

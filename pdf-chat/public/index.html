@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chat with your PDF</title>
+  <style>
+    :root { --bg:#f5f6f8; --card:#fff; --text:#1c2230; --muted:#5d6677; --border:#dfe3ea; --accent:#2f6fed; --accent-text:#fff; --error:#c62828; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#12151b; --card:#1b2029; --text:#e7eaf0; --muted:#9aa3b2; --border:#2c333f; --accent:#5b8dff; --accent-text:#0b1020; --error:#ff6b6b; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    main { max-width:720px; margin:0 auto; padding:40px 16px; }
+    h1 { margin:0 0 4px; font-size:1.6rem; }
+    .lead, .muted { color:var(--muted); }
+    .lead { margin:0 0 24px; }
+    .muted { font-size:.9rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:16px; }
+    .row { display:flex; gap:8px; }
+    input[type=text] { flex:1; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+    button { padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:var(--accent-text); font:inherit; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:wait; }
+    .msg { border-top:1px solid var(--border); padding:14px 0 4px; }
+    .q { font-weight:600; margin:0 0 6px; }
+    .a { margin:0 0 8px; white-space:pre-wrap; }
+    details { margin-bottom:6px; } summary { cursor:pointer; color:var(--muted); font-size:.9rem; }
+    .src { font-size:.85rem; color:var(--muted); margin:6px 0 0 12px; }
+    .error { color:var(--error); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Chat with your PDF</h1>
+  <p class="lead">Upload a document and ask questions. Answers come only from your file, with page numbers. Everything runs on this PC.</p>
+
+  <div class="card">
+    <div class="row">
+      <input id="file" type="file" accept=".pdf,.txt,.md" />
+      <button id="upload" type="button">Upload</button>
+    </div>
+    <p class="muted" id="status">No document yet.</p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="question" type="text" placeholder="e.g. What is the KV cache?" disabled />
+      <button id="ask" type="button" disabled>Ask</button>
+    </div>
+    <div id="chat" aria-live="polite"></div>
+  </div>
+  <p class="muted" id="models"></p>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  // Build everything with textContent so text from the document can never run as code (no XSS).
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  async function call(path, options) {
+    const res = await fetch(path, options);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+  function ready(on) { $("question").disabled = !on; $("ask").disabled = !on; }
+
+  call("/api/status").then((s) => {
+    $("models").textContent = `Models: ${s.models.chat} (answers), ${s.models.embed} (search)`;
+    if (s.document) { $("status").textContent = `Ready: ${s.document.name} (${s.document.pages} pages)`; ready(true); }
+  }).catch(() => {});
+
+  $("upload").addEventListener("click", async () => {
+    const file = $("file").files[0];
+    if (!file) { $("status").textContent = "Choose a file first."; return; }
+    $("upload").disabled = true; ready(false);
+    $("status").textContent = "Reading and indexing… (about 1 second per page)";
+    try {
+      const d = await call("/api/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(file.name) }, body: file });
+      $("status").textContent = `Ready: ${d.name} (${d.pages} pages, ${d.chunks} chunks)`;
+      $("chat").replaceChildren();
+      ready(true); $("question").focus();
+    } catch (err) {
+      $("status").textContent = err.message;
+    } finally {
+      $("upload").disabled = false;
+    }
+  });
+
+  async function ask() {
+    const question = $("question").value.trim();
+    if (!question) return;
+    const msg = el("div", "msg");
+    msg.append(el("p", "q", question));
+    const answer = el("p", "a muted", "Thinking…");
+    msg.append(answer);
+    $("chat").prepend(msg);
+    $("question").value = ""; ready(false);
+    try {
+      const d = await call("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
+      answer.className = "a"; answer.textContent = d.answer;
+      if (d.sources.length) {
+        const details = el("details");
+        details.append(el("summary", "", `Sources: page ${[...new Set(d.sources.map((s) => s.page))].join(", ")}`));
+        d.sources.forEach((s, i) => details.append(el("p", "src", `[${i + 1}] page ${s.page} · match ${s.score.toFixed(2)} · ${s.text}`)));
+        msg.append(details);
+      }
+    } catch (err) {
+      answer.className = "a error"; answer.textContent = err.message;
+    } finally {
+      ready(true); $("question").focus();
+    }
+  }
+  $("ask").addEventListener("click", ask);
+  $("question").addEventListener("keydown", (e) => { if (e.key === "Enter") ask(); });
+</script>
+</body>
+</html>
