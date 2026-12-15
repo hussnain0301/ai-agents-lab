@@ -145,6 +145,14 @@ closest to the question, and has `qwen2.5:1.5b` answer from just those (or say "
 Session-1 LLM guide: search found the right page every time, and the 1.5B model answered 3 of 4 questions
 correctly where 0.5B made things up. Details in [pdf-chat/README.md](pdf-chat/README.md).
 
+## Day 7 — Doc Chat: RAG with a vector database
+
+[doc-chat/](doc-chat) is the proper version of Day 6: a React frontend, an Express backend and **LanceDB** as the
+vector database. Upload many files once; they stay on disk, and each question searches all of them or just one, with
+answers citing the file and page. Uploads go through a **job queue**: they return at once, then run one at a time
+in the background while the UI shows each file's place in line. Tested with the LLM guide PDF plus a handbook: it picked the right file every time
+and said "not found" when the answer was in a file outside the search. Details in [doc-chat/README.md](doc-chat/README.md).
+
 ## Run it
 
 ```bash
