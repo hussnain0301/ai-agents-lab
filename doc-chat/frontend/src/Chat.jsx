@@ -8,7 +8,10 @@ export default function Chat({ docs, scope, setScope }) {
   const [busy, setBusy] = useState(false);
   const bottom = useRef(null);
 
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth" }), [messages, busy]);
+  // Braces matter: newer Chrome returns a Promise from scrollIntoView, and React must not get it back.
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, busy]);
 
   async function send(e) {
     e.preventDefault();
